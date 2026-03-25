@@ -1,0 +1,31 @@
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: projetocinema_db
+    environment:
+      POSTGRES_USER: nestuser
+      POSTGRES_PASSWORD: nestpassword
+      POSTGRES_DB: nestdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: projetocinema_api
+    ports:
+      - "3000:3000"
+    environment:
+      # Use db service as the host. Update schema parameter if needed.
+      - DATABASE_URL=postgresql://nestuser:nestpassword@db:5432/nestdb?schema=public
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
